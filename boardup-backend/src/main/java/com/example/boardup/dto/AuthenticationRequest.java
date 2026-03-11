@@ -1,4 +1,4 @@
-package com.example.boardup.domain;
+package com.example.boardup.dto;
 
 import lombok.Getter;
 import lombok.Setter;

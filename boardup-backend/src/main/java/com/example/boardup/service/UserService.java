@@ -1,6 +1,6 @@
 package com.example.boardup.service;
 
-import com.example.boardup.domain.Users;
+import com.example.boardup.dto.Users;
 
 import jakarta.servlet.http.HttpServletRequest;
 

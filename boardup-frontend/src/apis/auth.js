@@ -4,7 +4,9 @@ import api from './api';
 export const join = (data) => api.post(`/users`, data);
 
 // 로그인
-export const login = (username, password) => api.post(`/login?username=${username}&password=${password}`, );
+export const login = (username, password) => {
+  return api.post('/login', {username, password})
+};
 
 // 회원 정보
 export const info = () => api.get(`/users/info`);

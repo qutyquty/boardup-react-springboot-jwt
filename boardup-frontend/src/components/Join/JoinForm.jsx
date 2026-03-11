@@ -13,7 +13,10 @@ const JoinForm = ({ join }) => {
     const email = form.email.value;
     console.log(username, password, name, email);
 
-    join( { username, password, name, email } );
+    const data = {
+      username, password, name, email
+    }
+    join( data );
   }
 
   return (

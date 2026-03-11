@@ -12,9 +12,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
-import com.example.boardup.domain.CustomUser;
-import com.example.boardup.domain.UserAuth;
-import com.example.boardup.domain.Users;
+import com.example.boardup.dto.CustomUser;
+import com.example.boardup.dto.UserAuth;
+import com.example.boardup.dto.Users;
 import com.example.boardup.mapper.UserMapper;
 import com.example.boardup.security.constants.SecurityConstants;
 import com.example.boardup.security.props.JwtProps;
@@ -29,9 +29,6 @@ import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * 💍 JWT 토큰 관련 기능을 제공하는 클래스 ✅ 토큰 생성 ✅ 토큰 해석 ✅ 토큰 검증
- */
 @Slf4j
 @Component
 public class JwtProvider {
@@ -42,7 +39,7 @@ public class JwtProvider {
 	private UserMapper userMapper;
 
 	/**
-	 * 👩‍💼 ➡ 💍 토큰 생성
+	 * JWT 토큰 생성
 	 * 
 	 * @param id
 	 * @param username
@@ -53,47 +50,40 @@ public class JwtProvider {
 
 		SecretKey shaKey = getShaKey();
 
-		int exp = 1000 * 60 * 60 * 24 * 5; // 토큰 만료시간 설정 (5일)
-		// JWT 토큰 생성
-		String jwt = Jwts.builder().signWith(shaKey, Jwts.SIG.HS512) // 시그니처 비밀키, 알고리즘 설정
-				.header().add("typ", SecurityConstants.TOKEN_TYPE) // typ: jwt
-				.and().expiration(new Date(System.currentTimeMillis() + exp)) // 토큰만료시간설정 (5일)
-				.claim("id", id) // id : 사용자 식별키
-				.claim("username", username) // username : 사용자 아이디
-				.claim("rol", roles) // rol : 회원 권한 목록
-				.compact();
+		int exp = 1000 * 60 * 60 * 24 * 5; // 5일
+		String jwt = Jwts.builder()
+				// HEADER { "alg": "HS512", "typ": "JWT" }
+				.signWith(shaKey, Jwts.SIG.HS512).header().add("typ", SecurityConstants.TOKEN_TYPE).and()
+				// PAYLOAD { "iat" : ?, "id" : ?, "username" : ?, "rol" : ? }
+				.expiration(new Date(System.currentTimeMillis() + exp)).claim("id", id).claim("username", username)
+				.claim("rol", roles).compact();
 
 		log.info("jwt : " + jwt);
 		return jwt;
 	}
 
 	/**
-	 * 💍 ➡ 🔐🍩 토큰 해석
+	 * 인증 토큰 (토큰 해석)
 	 * 
 	 * @param authorization
 	 * @return
 	 */
 	public UsernamePasswordAuthenticationToken getAuthenticationToken(String authorization) {
+
 		if (authorization == null || authorization.length() == 0)
 			return null;
 
-		// Authorizaion : "Bearer {jwt}"
 		try {
-			// jwt 추출
 			String jwt = authorization.replace(SecurityConstants.TOKEN_PREFIX, "");
 			log.info("jwt : " + jwt);
 
 			SecretKey shaKey = getShaKey();
 
-			// 💍 ➡ 👩‍💼 JWT 파싱
 			Jws<Claims> parsedToken = Jwts.parser().verifyWith(shaKey).build().parseSignedClaims(jwt);
 			log.info("parsedToken : " + parsedToken);
 
-			// 사용자 식별키(id)
 			String id = parsedToken.getPayload().get("id").toString();
-			// 사용자 아이디
 			String username = parsedToken.getPayload().get("username").toString();
-			// 회원 권한
 			Object roles = parsedToken.getPayload().get("rol");
 
 			Users user = new Users();
@@ -104,11 +94,9 @@ public class JwtProvider {
 					.collect(Collectors.toList());
 			user.setAuthList(authList);
 
-			// 시큐리티 권한 목록
 			List<SimpleGrantedAuthority> authorities = ((List<?>) roles).stream()
 					.map(auth -> new SimpleGrantedAuthority(auth.toString())).collect(Collectors.toList());
 
-			// 추가 유저정보 가져오기
 			try {
 				Users userInfo = userMapper.select(username);
 				if (userInfo != null) {
@@ -117,12 +105,11 @@ public class JwtProvider {
 				}
 			} catch (Exception e) {
 				log.error(e.getMessage());
-				log.error("토큰 해석 중, 회원 추가 정보 조회시 에러 발생");
+				log.error("Error fetching additional user info during token parsing");
 			}
 
 			UserDetails userDetails = new CustomUser(user);
 
-			// new UsernamePasswordAuthenticationToken( 사용자정보객체, 비밀번호, 권한목록 )
 			return new UsernamePasswordAuthenticationToken(userDetails, null, authorities);
 
 		} catch (ExpiredJwtException exception) {
@@ -140,37 +127,33 @@ public class JwtProvider {
 	}
 
 	/**
-	 * 💍❓ 토큰 검증
+	 * 토큰 검증
 	 * 
 	 * @param jwt
 	 * @return
 	 */
 	public boolean validateToken(String jwt) {
 		try {
-			// 💍 ➡ 👩‍💼 토큰 파싱
 			Jws<Claims> claims = Jwts.parser().verifyWith(getShaKey()).build().parseSignedClaims(jwt);
-			// 만료기한 추출
 			Date expiration = claims.getPayload().getExpiration();
-			log.info("만료기간 : " + expiration.toString());
+			log.info("expiration : " + expiration.toString());
 
-			// 날짜A.after( 날짜B )
-			// : 날짜A가 날짜B 보다 더 뒤에 있으면 true
 			boolean result = expiration.after(new Date());
 			return result;
 		} catch (ExpiredJwtException e) {
-			log.error("토큰 만료");
+			log.error("Token expired");
 		} catch (JwtException e) {
-			log.error("토큰 손상");
+			log.error("Token corrupted");
 		} catch (NullPointerException e) {
-			log.error("토큰 없음");
+			log.error("Token is null");
 		} catch (Exception e) {
-			log.error("토큰 검증 시 예외");
+			log.error("Token validation exception");
 		}
 		return false;
 	}
 
 	/**
-	 * "secret-key" ➡ byte[] ➡ SecretKey
+	 * 시크릿 키
 	 * 
 	 * @return
 	 */

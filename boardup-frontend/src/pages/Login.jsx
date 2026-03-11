@@ -1,15 +1,13 @@
 import React from 'react';
-import { Container } from 'react-bootstrap';
 
+import Layout from '../components/common/Layout'
 import LoginForm from '../components/Login/LoginForm';
 
 const Login = () => {
   return (
-    <>
-      <Container className='mt-4'>
-        <LoginForm />
-      </Container>
-    </>
+    <Layout>
+      <LoginForm />
+    </Layout>
   );
 }
 

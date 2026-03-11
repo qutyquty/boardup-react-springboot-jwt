@@ -2,8 +2,8 @@ package com.example.boardup.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 
-import com.example.boardup.domain.UserAuth;
-import com.example.boardup.domain.Users;
+import com.example.boardup.dto.UserAuth;
+import com.example.boardup.dto.Users;
 
 @Mapper
 public interface UserMapper {
@@ -18,6 +18,9 @@ public interface UserMapper {
 
     // 회원 권한 등록
     public int insertAuth(UserAuth userAuth) throws Exception;
+    
+    // [개선] 회원 권한 삭제
+    public int deleteAuth(String username) throws Exception;    
 
     // 회원 삭제
     public int delete(String username) throws Exception;

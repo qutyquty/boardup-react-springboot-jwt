@@ -1,4 +1,4 @@
-package com.example.boardup.domain;
+package com.example.boardup.dto;
 
 import java.util.Collection;
 import java.util.stream.Collectors;
@@ -25,7 +25,8 @@ public class CustomUser implements UserDetails {
 	 */
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
-		return user.getAuthList().stream().map((auth) -> new SimpleGrantedAuthority(auth.getAuth()))
+		return user.getAuthList().stream()
+				.map((auth) -> new SimpleGrantedAuthority(auth.getAuth()))
 				.collect(Collectors.toList());
 	}
 

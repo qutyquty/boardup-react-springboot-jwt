@@ -4,9 +4,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import com.example.boardup.domain.UserAuth;
-import com.example.boardup.domain.Users;
+import com.example.boardup.dto.UserAuth;
+import com.example.boardup.dto.Users;
 import com.example.boardup.mapper.UserMapper;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,12 +24,12 @@ public class UserServiceImpl implements UserService {
 	private AuthenticationManager authenticationManager;
 
 	@Override
+	@Transactional
 	public boolean insert(Users user) throws Exception {
 		// 비밀번호 암호화
 		String password = user.getPassword();
 		String encodedPassword = passwordEncoder.encode(password);
 		user.setPassword(encodedPassword);
-
 		// 회원 등록
 		int result = userMapper.join(user);
 
@@ -47,7 +48,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public void login(Users user, HttpServletRequest request) throws Exception {
-		// TODO
+		// JWT 기반 인증은 JwtAuthenticationFilter에서 처리
 	}
 
 	@Override
@@ -56,13 +57,18 @@ public class UserServiceImpl implements UserService {
 		String password = user.getPassword();
 		String encodedPassword = passwordEncoder.encode(password);
 		user.setPassword(encodedPassword);
-
-		int reuslt = userMapper.update(user);
-		return reuslt > 0;
+		int result = userMapper.update(user);
+		return result > 0;
 	}
 
+	/**
+	 * [개선] 회원 삭제 시 user_auth 먼저 삭제 (cascade)
+	 */
 	@Override
 	public boolean delete(String username) throws Exception {
+		// 1. 권한 삭제 (자식 테이블)
+		userMapper.deleteAuth(username);
+		// 2. 회원 삭제 (부모 테이블)
 		return userMapper.delete(username) > 0;
 	}
 }

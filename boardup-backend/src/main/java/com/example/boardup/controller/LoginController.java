@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.boardup.domain.AuthenticationRequest;
+import com.example.boardup.dto.AuthenticationRequest;
 import com.example.boardup.security.constants.SecurityConstants;
 import com.example.boardup.security.props.JwtProps;
 

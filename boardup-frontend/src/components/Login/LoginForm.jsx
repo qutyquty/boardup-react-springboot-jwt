@@ -1,12 +1,11 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
 
-import { LoginContext } from '../../contexts/LoginContextProvider';
+import useAuth from '../../hooks/useAuth'
 
 const LoginForm = () => {
 
-  // 📦 LoginContext - 🌞 Login 함수
-  const { login } = useContext(LoginContext);
+  const { login } = useAuth();
 
   const onLogin = (e) => {
     e.preventDefault();

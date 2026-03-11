@@ -1,15 +1,12 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Container, Nav, Navbar, Button } from 'react-bootstrap';
 
-import { LoginContext } from '../../contexts/LoginContextProvider';
+import useAuth from '../../hooks/useAuth';
 
 const Header = () => {
 
-  // 📦 LoginContext 가져오기
-  // 🔐 isLogin
-  // 🌞 logout
-  const { isLogin, logout } = useContext(LoginContext);
+  const { isLogin, logout, hasRole } = useAuth();
 
   return (
     <header>
@@ -31,12 +28,16 @@ const Header = () => {
                 <Nav>
                   <Nav.Link as={NavLink} to="/login">로그인</Nav.Link>
                   <Nav.Link as={NavLink} to="/join">회원가입</Nav.Link>
+                  <Nav.Link as={NavLink} to="/about">소개</Nav.Link>
                 </Nav>
               </>              
             ) : (
               <>
                 <Nav>
                   <Nav.Link as={NavLink} to="/user">마이 페이지</Nav.Link>
+                  { hasRole('ROLE_ADMIN') && 
+                    <Nav.Link as={NavLink} to="/admin">관리자</Nav.Link>
+                  }
                 </Nav>
                 <Nav className='ms-auto'>
                   {/* <span className='me-3'>👤 {username} 님</span> */}
